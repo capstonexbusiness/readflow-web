@@ -1,5 +1,5 @@
 // The build stamps BUILD_ID, so every published version installs a fresh service worker.
-const BUILD_ID = '20261209154301-6fbs';
+const BUILD_ID = '20261209180649-2q43';
 const CACHE_PREFIX = 'readflow-';
 const CACHE_NAME = CACHE_PREFIX + BUILD_ID;
 // Text recognition files are large (about 12 MB) and rarely change: they live in their own cache
