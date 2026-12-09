@@ -1,10 +1,13 @@
 // The build stamps BUILD_ID, so every published version installs a fresh service worker.
-const BUILD_ID = '20261209131419-ahet';
+const BUILD_ID = '20261209142116-9b8q';
 const CACHE_PREFIX = 'readflow-';
 const CACHE_NAME = CACHE_PREFIX + BUILD_ID;
 // Text recognition files are large (about 12 MB) and rarely change: they live in their own cache
 // that survives app updates, so they are downloaded once.
 const OCR_CACHE = 'readflow-ocr-v1';
+// The storyteller voice engine (about 31 MB), kept across app updates the same way.
+const VOICE_ENGINE_CACHE = 'readflow-voice-engine-v1';
+const STABLE_CACHES = [OCR_CACHE, VOICE_ENGINE_CACHE];
 const NAVIGATION_TIMEOUT_MS = 3500;
 
 // Paths are relative to the service worker's scope so the app also works under a sub-path
@@ -47,8 +50,8 @@ self.addEventListener('activate', (event) => {
       .then((keys) => {
         // Keep this version and the one before it: a page that is still open on the previous
         // version can then still load the parts it has not loaded yet.
-        const versions = keys.filter((k) => k.startsWith(CACHE_PREFIX) && k !== OCR_CACHE && k !== CACHE_NAME);
-        const keep = new Set([CACHE_NAME, OCR_CACHE, versions[versions.length - 1]]);
+        const versions = keys.filter((k) => k.startsWith(CACHE_PREFIX) && !STABLE_CACHES.includes(k) && k !== CACHE_NAME);
+        const keep = new Set([CACHE_NAME, ...STABLE_CACHES, versions[versions.length - 1]]);
         return Promise.all(keys.filter((k) => !keep.has(k)).map((k) => caches.delete(k)));
       })
       .then(() => self.clients.claim())
@@ -146,6 +149,10 @@ self.addEventListener('fetch', (event) => {
   const path = url.pathname.startsWith(scope.pathname) ? url.pathname.slice(scope.pathname.length) : url.pathname;
   if (path.startsWith('ocr/')) {
     event.respondWith(cacheFirst(event, OCR_CACHE));
+    return;
+  }
+  if (path.startsWith('piper/')) {
+    event.respondWith(cacheFirst(event, VOICE_ENGINE_CACHE));
     return;
   }
   if (path.startsWith('assets/') || path.startsWith('pdfjs/')) {
