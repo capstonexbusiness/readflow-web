@@ -1,4 +1,4 @@
-const CACHE_NAME = 'readflow-v3';
+const CACHE_NAME = 'readflow-v4';
 // Paths are relative to the service worker's scope so the app also works under a sub-path
 const STATIC_ASSETS = [
   './',
