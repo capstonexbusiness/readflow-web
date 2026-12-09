@@ -1,4 +1,4 @@
-const CACHE_NAME = 'readflow-v2';
+const CACHE_NAME = 'readflow-v3';
 // Paths are relative to the service worker's scope so the app also works under a sub-path
 const STATIC_ASSETS = [
   './',
@@ -13,8 +13,18 @@ const STATIC_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(STATIC_ASSETS);
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await cache.addAll(STATIC_ASSETS);
+      // Cache every built file (scripts, styles, fonts, PDF worker) so the app works offline at once
+      try {
+        const res = await fetch('./precache-manifest.json', { cache: 'no-store' });
+        if (res.ok) {
+          const files = await res.json();
+          await cache.addAll(files.map((f) => './' + f));
+        }
+      } catch {
+        // Offline during install: files are still cached as they are used
+      }
     }).then(() => self.skipWaiting())
   );
 });
